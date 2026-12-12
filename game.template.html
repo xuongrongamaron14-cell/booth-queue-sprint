@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>Booth Queue Sprint</title>
+<style>
+:root{font:16px system-ui;color:#f3f6ff;background:#0b101a;--mint:#a5f9d2;--muted:#b5c5dd;--line:#33455f}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0,#243858,transparent 45%),#0b101a;min-height:100vh}main{width:min(960px,100%);margin:auto;padding:clamp(16px,4vw,44px)}header,.row{display:flex;justify-content:space-between;gap:12px;align-items:center}header{border-bottom:1px solid var(--line);padding-bottom:14px}.tag,kbd,.eyebrow{font-weight:800;letter-spacing:.1em;color:var(--mint)}.eyebrow{font-size:.85rem;text-transform:uppercase}button{font:inherit;border:1px solid var(--line);border-radius:12px;background:#19243a;color:inherit;cursor:pointer;padding:12px;min-height:44px}button:hover:not(:disabled){border-color:var(--mint)}button:focus-visible,input:focus-visible{outline:3px solid #ffe071;outline-offset:3px}button:disabled{color:#b0bdd2;cursor:not-allowed}.primary{background:var(--mint);color:#091a17;font-weight:850;border:0;padding:14px 24px}h1{font-size:clamp(2.4rem,9vw,5.25rem);line-height:.92;margin:.23em 0;font-weight:950;letter-spacing:-.07em}h2{margin:.2em 0}p{line-height:1.5;color:var(--muted);margin:.65em 0}.panel{margin-top:19px;padding:clamp(14px,3vw,25px);background:#131e30;border:1px solid var(--line);border-radius:18px}.stats{display:flex;gap:8px;flex-wrap:wrap}.stats div{background:#18263d;border:1px solid var(--line);padding:8px 14px;border-radius:11px;font-variant-numeric:tabular-nums}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:13px 0}.station{display:grid;text-align:left;gap:6px;align-content:start;min-height:110px}.station strong,.station span{overflow-wrap:anywhere}.station .status{color:#d4dfff;font-size:.95rem}.station kbd{font-size:.8rem}.wait{width:100%;text-align:left}.feedback{min-height:2em;padding:5px 0}.muted{color:var(--muted)}li{margin:.55em 0;line-height:1.45}.controls{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.ghost{background:transparent}.hero{padding:clamp(20px,6vw,60px) 0 0}.hero p{max-width:620px}.lanes{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:19px 0 8px}.lanes i{height:6px;border-radius:5px;background:linear-gradient(90deg,#72edbd,#71a7ff);opacity:.9}.lanes i:nth-child(2){opacity:.6}.lanes i:nth-child(3){opacity:.35}label{display:inline-flex;gap:9px;align-items:center;min-height:44px}input{width:21px;height:21px;accent-color:var(--mint)}.result b{font-size:2rem}.error{color:#ffc6ad}.good{color:#acffcf}@media(max-width:480px){.station{padding:8px;min-height:95px}.stats div{padding:6px 10px}.panel{margin-top:13px}}
+</style>
+<body><main><header><span class="tag">BOOTH OPS</span><button id="lang" type="button" aria-label="Switch language">English</button></header><div id="app"></div></main>
+<script>
+'use strict';
+/* FIXTURE_START */
+/* FIXTURE_END */
+const dict={
+ vi:{strap:'GAME ĐIỀU PHỐI / 3 VÒNG',desc:'Bạn trực ba quầy tại một sự kiện esports. Đưa mỗi khách đến đúng quầy còn chỗ đã xác nhận. Nếu quầy chưa xác nhận hoặc đã đầy, hãy cho khách chờ.',rule:'Đúng +100 · Sai −50 · Phím 1–3 chọn quầy, 4 để chờ.',start:'Bắt đầu',practice:'Chơi không tính giờ',round:'Vòng',guest:'Khách',score:'Điểm',need:'Khách muốn đến',places:['Chơi thử','Trình diễn','Quà tặng'],open:n=>n+' chỗ đã xác nhận',full:'Đã đầy · 0 chỗ',unknown:'Chưa xác nhận',wait:'Cho khách chờ',correct:'Đúng',wrong:'Chưa đúng',because:'Nên chọn',review:'Xem lại quyết định',replay:'Chơi lại',home:'Menu',finished:'Kết thúc lượt chơi',time:'Thời gian',clock:'Không giới hạn',timeout:'Hết giờ',best:'Kỷ lục có giờ trên máy này',empty:'Chưa có lượt xử lý.',remaining:n=>n+' yêu cầu chưa xử lý',guestName:n=>'Khách '+String(n).padStart(2,'0'),sequence:'Vừa xử lý'},
+ en:{strap:'EVENT OPS GAME / 3 ROUNDS',desc:'You run three stations at an esports event. Route each visitor to their requested station only when it has confirmed room. If that station is full or unverified, hold the visitor.',rule:'Correct +100 · Incorrect −50 · Keys 1–3 route, 4 holds.',start:'Start sprint',practice:'Play untimed',round:'Round',guest:'Visitor',score:'Score',need:'Visitor wants',places:['Play test','Showcase','Prizes'],open:n=>n+' confirmed spot'+(n===1?'':'s'),full:'Full · 0 spots',unknown:'Unverified',wait:'Hold visitor',correct:'Correct',wrong:'Not quite',because:'Best decision',review:'Decision review',replay:'Play again',home:'Menu',finished:'Sprint complete',time:'Time',clock:'Untimed',timeout:'Time’s up',best:'Device high score · timed',empty:'No decisions made.',remaining:n=>n+' request'+(n===1?'':'s')+' unfinished',guestName:n=>'Visitor '+String(n).padStart(2,'0'),sequence:'Last decision'}
+};
+Object.assign(dict.vi,{recall:'Gọi lại khách đang chờ',recallHelp:'Chọn người đến sớm nhất trong số khách có quầy vừa xác nhận còn chỗ.',recallWait:'Chưa gọi ai',recallNote:'Khách chờ',recallNone:'Không có khách đang chờ.',recallRule:'Cuối mỗi vòng, quầy cập nhật trạng thái. Hãy gọi lại khách chờ lâu nhất có quầy còn chỗ đã xác nhận.',recallExpected:'Nên gọi',recallNoEligible:'Không có khách nào đủ điều kiện để gọi.',queueLeft:n=>'Còn '+n+' khách trong hàng chờ.'});
+Object.assign(dict.en,{recall:'Call back a waiting visitor',recallHelp:'Choose the earliest visitor whose requested station now has confirmed room.',recallWait:'Call no one yet',recallNote:'Waiting visitors',recallNone:'There are no waiting visitors.',recallRule:'Stations update after each round. Call back the earliest waiting visitor whose station now has confirmed room.',recallExpected:'Best call',recallNoEligible:'No waiting visitor is eligible.',queueLeft:n=>n+' visitor'+(n===1?' remains':'s remain')+' in the queue.'});
+const DURATION=45000;
+function recallVerdict(queue,values,choice){const oldest=queue.find(e=>values[e.request]>0);const expected=oldest?.id??0;return {expected,ok:expected===choice,points:expected===choice?100:-50};}
+function verdict(request,values,choice){const v=values[request];const expected=v>0?request:3;return {ok:choice===expected,expected,v,points:choice===expected?100:-50};}
+let locale='vi',s={view:'home'},timer=0,transition=0,best=0;
+try{best=Number(localStorage.getItem('booth09Best'))||0}catch{}
+const app=document.querySelector('#app'),lang=document.querySelector('#lang');
+const label=(d,i)=>i===3?d.wait:d.places[i], stateText=(d,n)=>n<0?d.unknown:n===0?d.full:d.open(n);
+function report(d,e){
+if(e.type==='recall')return e.expected?d.recallExpected+': '+d.guestName(e.expected)+' · '+d.places[e.target]+' ('+stateText(d,e.values[e.target])+').':d.recallNoEligible;
+return d.because+': '+label(d,e.expected)+'. '+d.places[e.request]+': '+stateText(d,e.v)+'.';}
+function secs(){return s.untimed?null:Math.max(0,Math.ceil((s.until-performance.now())/1000));}
+function focusMain(id){document.getElementById(id)?.focus({preventScroll:true});}
+function start(untimed){clearInterval(timer);clearTimeout(transition);s={view:'play',untimed,until:performance.now()+DURATION,index:0,total:0,log:[],queue:[],recall:false,locked:false};render();focusMain('choice0');if(!untimed)timer=setInterval(()=>{if(secs()===0){end(true);return;}const t=document.querySelector('#seconds');if(t)t.textContent=secs()+'s';},100);}
+function end(expired){clearInterval(timer);clearTimeout(transition);s.view='result';s.expired=expired;if(!s.untimed&&s.total>best){best=s.total;try{localStorage.setItem('booth09Best',String(best))}catch{}}render();focusMain('replay');}
+function submitDecision(e){
+ s.total+=e.points;s.log.push(e);s.locked=true;
+ const d=dict[locale],f=document.querySelector('#feedback');
+ f.textContent=(e.ok?d.correct+' +100':d.wrong+' −50')+' · '+report(d,e);f.className='feedback '+(e.ok?'good':'error');document.querySelector('#score').textContent=s.total;
+ document.querySelectorAll('[data-pick]').forEach(b=>b.setAttribute('aria-disabled','true'));
+ transition=setTimeout(()=>{
+   if(s.recall){s.recall=false;if(++s.index===12){end(false);return;}}
+   else if(s.index%4===3){s.recall=true;}
+   else {s.index++;}
+   s.locked=false;render();focusMain('choice0');
+ },720);
+}
+function choose(i){
+ if(s.view!=='play'||s.locked)return;
+ if(!s.untimed&&secs()===0){end(true);return;}
+ if(s.recall){
+   const visitor=s.queue[i],choice=visitor?.id??0,values=recallStates[Math.floor(s.index/4)];
+   const v=recallVerdict(s.queue,values,choice),expected=s.queue.find(x=>x.id===v.expected);
+   if(v.ok&&choice)s.queue=s.queue.filter(x=>x.id!==choice);
+   submitDecision({type:'recall',choice,values,target:expected?.request,...v});return;
+ }
+ const [request,values]=rounds.flat()[s.index];
+ const e={type:'route',request,values,choice:i,...verdict(request,values,i)};
+ if(i===3&&e.ok)s.queue.push({id:s.index+1,request});
+ submitDecision(e);
+}
+function render(){const d=dict[locale];document.documentElement.lang=locale;lang.textContent=locale==='vi'?'English':'Tiếng Việt';lang.setAttribute('aria-label',lang.textContent);
+if(s.view==='home'){app.innerHTML='<section class="hero"><span class="eyebrow">'+d.strap+'</span><h1>Booth Queue<br>Sprint</h1><div class="lanes" aria-hidden="true"><i></i><i></i><i></i></div><p>'+d.desc+'</p><p>'+d.recallRule+'</p></section><section class="panel"><p>'+d.rule.split(' · Phím')[0].split(' · Keys')[0]+'</p><div class="controls"><button class="primary" id="start">'+d.start+' · 45s</button><button class="ghost" id="practice">'+d.practice+'</button></div></section>';document.querySelector('#start').onclick=()=>start(false);document.querySelector('#practice').onclick=()=>start(true);return;}
+if(s.view==='result'){app.innerHTML='<section class="panel result"><span class="eyebrow">'+(s.expired?d.timeout:d.finished)+'</span><h1>'+s.total+'</h1><p>'+d.score+' · '+s.log.filter(e=>e.ok).length+' / '+s.log.length+' '+d.correct.toLowerCase()+'</p>'+(s.expired&&s.log.length<15?'<p>'+d.remaining(15-s.log.length)+'</p>':'')+'<p>'+d.best+': '+best+'</p><p>'+d.queueLeft(s.queue.length)+'</p><div class="controls"><button class="primary" id="replay">'+d.replay+'</button><button id="home">'+d.home+'</button></div></section><section class="panel"><h2>'+d.review+'</h2>'+(s.log.length?'<ol>'+s.log.map(e=>'<li><b class="'+(e.ok?'good':'error')+'">'+(e.ok?'+100':'−50')+'</b> · '+(e.type==='recall'?(e.choice?d.guestName(e.choice):d.recallWait):label(d,e.choice))+'. '+report(d,e)+'</li>').join('')+'</ol>':'<p>'+d.empty+'</p>')+'</section>';document.querySelector('#replay').onclick=()=>start(s.untimed);document.querySelector('#home').onclick=()=>{s={view:'home'};render();focusMain('start')};return;}
+const [request,values]=rounds.flat()[s.index], previous=s.log.at(-1);
+const stats='<div class="stats"><div>'+d.round+' '+(Math.floor(s.index/4)+1)+'/3</div><div>'+d.guest+' '+(s.index+1)+'/12</div><div>'+d.score+' <strong id="score">'+s.total+'</strong></div><div>'+d.time+' <strong id="seconds">'+(s.untimed?d.clock:secs()+'s')+'</strong></div></div>';
+const status='<p id="feedback" class="feedback" role="status">'+(previous?d.sequence+' · '+report(d,previous):'')+'</p>';
+if(s.recall){
+ const fresh=recallStates[Math.floor(s.index/4)];
+ app.innerHTML='<section class="panel">'+stats+'<p class="eyebrow">'+d.recallNote+' · '+s.queue.length+'</p><h2>'+d.recall+'</h2><p>'+d.recallHelp+'</p><div class="grid">'+s.queue.map((v,i)=>'<button class="station" data-pick="'+i+'" id="choice'+i+'"><kbd>'+(i+1)+'</kbd><strong>'+d.guestName(v.id)+'</strong><span>'+d.places[v.request]+'</span><span class="status">'+stateText(d,fresh[v.request])+'</span></button>').join('')+'</div>'+(s.queue.length?'':'<p>'+d.recallNone+'</p>')+'<button class="wait" data-pick="'+s.queue.length+'" '+(s.queue.length?'':'id="choice0"')+'><kbd>0</kbd> · '+d.recallWait+'</button>'+status+'</section>';
+}else{
+ app.innerHTML='<section class="panel">'+stats+'<p class="eyebrow">'+d.guestName(s.index+1)+' · '+d.need+'</p><h2>'+d.places[request]+'</h2><div class="grid">'+values.map((v,i)=>'<button class="station" data-pick="'+i+'" id="choice'+i+'"><kbd>'+(i+1)+'</kbd><strong>'+d.places[i]+'</strong><span class="status">'+stateText(d,v)+'</span></button>').join('')+'</div><button class="wait" data-pick="3"><kbd>4</kbd> · '+d.wait+'</button>'+status+'</section>';
+}
+document.querySelectorAll('[data-pick]').forEach(b=>{b.setAttribute('aria-disabled',String(s.locked));b.onclick=()=>choose(Number(b.dataset.pick));});}
+lang.onclick=()=>{locale=locale==='vi'?'en':'vi';render();};
+document.addEventListener('keydown',e=>{
+ if(s.view!=='play'||e.repeat||e.ctrlKey||e.metaKey||e.altKey||!/^[0-9]$/.test(e.key))return;
+ const key=Number(e.key);
+ if(s.recall&&key<=s.queue.length){e.preventDefault();choose(key===0?s.queue.length:key-1);}
+ else if(!s.recall&&key>=1&&key<=4){e.preventDefault();choose(key-1);}
+});
+render();
+</script></body></html>
